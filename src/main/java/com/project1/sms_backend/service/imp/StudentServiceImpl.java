@@ -8,6 +8,9 @@ import com.project1.sms_backend.repository.StudentRepository;
 import com.project1.sms_backend.service.StudentService;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -39,6 +42,11 @@ public class StudentServiceImpl implements StudentService {
     }
 
     @Override
+    @Transactional(
+            propagation = Propagation.REQUIRED,        // default
+            isolation   = Isolation.READ_COMMITTED,    // only read committed
+            rollbackFor = Exception.class              // rollback for any exceptions (default as unchecked exceptions)
+    )
     public StudentDto updateStudent(Long studentId, StudentDto updatedStudent) {
         Student student = studentRepository.findById(studentId)
                 .orElseThrow(()-> new ResourceNotFoundException("Student is not existed with the given id:"+ studentId));
